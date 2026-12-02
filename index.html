@@ -1,0 +1,68 @@
+for (const pi of sol){
+          const p = placements[pi];
+          for (const idx of p.cells){
+            cellToPiece[idx] = p.pieceId;
+            pieceToCells.get(p.pieceId).push(idx);
+          }
+        }
+
+        if (!requireAdjacent){
+          finalHidden = pickRandomHiddenSet(missingCount, rng);
+          finalCellToPiece = cellToPiece;
+          break;
+        }
+
+        const adj = buildPieceAdjacency(cellToPiece);
+        const hidden = pickCompactConnectedHiddenSet(missingCount, adj, pieceToCells, rng, {
+          restarts: 260,
+          topChoices: 3,
+        });
+
+        if (hidden){
+          finalHidden = hidden;
+          finalCellToPiece = cellToPiece;
+          break;
+        }
+      }
+
+      if (!finalHidden || !finalCellToPiece){
+        setStatus(requireAdjacent
+          ? "Couldn't find a compact adjacent-missing puzzle. Try again."
+          : "No solution found (unexpected). Try again."
+        );
+        genBtn.disabled = false;
+        return;
+      }
+
+      hiddenPieces = finalHidden;
+      solutionCellToPiece = finalCellToPiece;
+      reveal = false;
+      revealBtn.textContent = "Reveal answer";
+      revealBtn.disabled = false;
+
+      setStatus("Puzzle ready");
+      genBtn.disabled = false;
+
+      renderBoard();
+    }, 0);
+  }
+
+  genBtn.addEventListener("click", generatePuzzle);
+
+  // ------------------------------------------------------------
+  // Boot
+  // ------------------------------------------------------------
+  setStatus("Precomputing…");
+  initBoardSvg();
+  renderLegend();
+
+  setTimeout(() => {
+    precomputePlacements();
+    setStatus("Ready");
+    renderBoard();
+  }, 0);
+
+})();
+</script>
+</body>
+</html>
